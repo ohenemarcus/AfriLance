@@ -21,7 +21,7 @@ export function LegalDocumentLayout({
             {title}
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            Version {version} · Draft for legal review; not effective until approved
+            Version {version}
           </p>
         </header>
         <div className="legal-document space-y-8 text-sm leading-7 text-foreground sm:text-base">
@@ -32,6 +32,9 @@ export function LegalDocumentLayout({
           <Link to="/privacy" className="font-medium text-primary hover:underline">Privacy Policy</Link>
           <Link to="/" className="font-medium text-primary hover:underline">Return to Afrlance</Link>
         </nav>
+        <p className="mt-6 border-t border-border pt-4 text-xs text-muted-foreground">
+          Draft for legal review; not effective until approved.
+        </p>
       </article>
     </main>
   );
