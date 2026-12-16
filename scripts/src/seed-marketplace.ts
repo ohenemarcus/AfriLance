@@ -1,4 +1,5 @@
-import { db, jobsTable, profilesTable } from "@workspace/db";
+import { like } from "drizzle-orm";
+import { db, jobsTable, profilesTable, servicesTable } from "@workspace/db";
 
 const freelancerProfiles = [
   {
@@ -84,6 +85,59 @@ const freelancerProfiles = [
   },
 ];
 
+const localServiceProfiles = [
+  {
+    userId: "demo:service-akosua",
+    name: "Akosua Serwaa",
+    role: "freelancer",
+    category: "Tailoring & Fashion",
+    location: "Accra, Ghana",
+    bio: "Sample tailor offering custom clothing, garment alterations, and traditional occasion wear.",
+    skills: ["Tailoring", "Alterations", "Custom Clothing"],
+    languages: ["English", "Twi"],
+  },
+  {
+    userId: "demo:service-kwame",
+    name: "Kwame Asare",
+    role: "freelancer",
+    category: "Plumbing",
+    location: "Kumasi, Ghana",
+    bio: "Sample plumber handling home repairs, leak checks, tap replacements, and fixture installation.",
+    skills: ["Plumbing", "Leak Repairs", "Fixture Installation"],
+    languages: ["English", "Twi"],
+  },
+  {
+    userId: "demo:service-chinedu",
+    name: "Chinedu Obi",
+    role: "freelancer",
+    category: "Repairs & Maintenance",
+    location: "Lagos, Nigeria",
+    bio: "Sample mechanic providing vehicle inspections, diagnostics, and routine maintenance.",
+    skills: ["Vehicle Diagnostics", "Auto Repair", "Maintenance"],
+    languages: ["English", "Igbo"],
+  },
+  {
+    userId: "demo:service-zainab",
+    name: "Zainab Musa",
+    role: "freelancer",
+    category: "Trade",
+    location: "Abuja, Nigeria",
+    bio: "Sample local trader helping customers source household goods and market supplies.",
+    skills: ["Market Sourcing", "Household Goods", "Local Trade"],
+    languages: ["English", "Hausa"],
+  },
+  {
+    userId: "demo:service-esi",
+    name: "Esi Baah",
+    role: "freelancer",
+    category: "Electrical",
+    location: "Accra, Ghana",
+    bio: "Sample electrician offering residential wiring checks, light installation, and minor repairs.",
+    skills: ["Electrical Repairs", "Lighting", "Safety Checks"],
+    languages: ["English", "Twi"],
+  },
+];
+
 const clientProfiles = [
   {
     userId: "demo:client-nova",
@@ -140,6 +194,7 @@ const clientProfiles = [
 async function insertMissingProfiles() {
   const userIds = [
     ...freelancerProfiles.map((profile) => profile.userId),
+    ...localServiceProfiles.map((profile) => profile.userId),
     ...clientProfiles.map((profile) => profile.userId),
   ];
   const existingProfiles = await db
@@ -151,6 +206,9 @@ async function insertMissingProfiles() {
   const freelancerRowsToInsert = freelancerProfiles.filter(
     (profile) => !existingUserIds.has(profile.userId),
   );
+  const localServiceRowsToInsert = localServiceProfiles.filter(
+    (profile) => !existingUserIds.has(profile.userId),
+  );
   const clientRowsToInsert = clientProfiles.filter(
     (profile) => !existingUserIds.has(profile.userId),
   );
@@ -159,6 +217,12 @@ async function insertMissingProfiles() {
     ? await db
         .insert(profilesTable)
         .values(freelancerRowsToInsert)
+        .returning({ id: profilesTable.id, userId: profilesTable.userId })
+    : [];
+  const localServiceRows = localServiceRowsToInsert.length
+    ? await db
+        .insert(profilesTable)
+        .values(localServiceRowsToInsert)
         .returning({ id: profilesTable.id, userId: profilesTable.userId })
     : [];
   const clientRows = clientRowsToInsert.length
@@ -173,13 +237,15 @@ async function insertMissingProfiles() {
 
   return {
     freelancerRows,
+    localServiceRows,
     clientRows,
     allRows,
   };
 }
 
 async function seedMarketplace() {
-  const { freelancerRows, clientRows, allRows } = await insertMissingProfiles();
+  const { freelancerRows, localServiceRows, clientRows, allRows } =
+    await insertMissingProfiles();
   const clientIdByUser = new Map(allRows.map((row) => [row.userId, row.id]));
 
   const demoJobs = [
@@ -265,11 +331,96 @@ async function seedMarketplace() {
     await db.insert(jobsTable).values(jobsToInsert);
   }
 
+  const demoServices: (typeof servicesTable.$inferInsert)[] = [
+    {
+      userId: "demo:service-akosua",
+      title: "Custom tailoring and clothing alterations",
+      category: "Tailoring & Fashion",
+      description:
+        "Sample listing for made-to-measure clothing, traditional occasion outfits, and careful garment alterations in Accra.",
+      pricingType: "contact_for_quote",
+      baseRate: null,
+      region: "Greater Accra",
+      city: "Accra",
+      phoneNumber: "",
+      whatsappNumber: "",
+    },
+    {
+      userId: "demo:service-kwame",
+      title: "Home plumbing repairs and fixture installation",
+      category: "Plumbing",
+      description:
+        "Sample listing for household leak repairs, tap replacements, drain checks, and installation of basic bathroom fixtures in Kumasi.",
+      pricingType: "hourly",
+      baseRate: 180,
+      region: "Ashanti",
+      city: "Kumasi",
+      phoneNumber: "",
+      whatsappNumber: "",
+    },
+    {
+      userId: "demo:service-chinedu",
+      title: "Vehicle diagnostics and routine repairs",
+      category: "Repairs & Maintenance",
+      description:
+        "Sample listing for vehicle inspections, basic diagnostics, routine servicing, and general repair enquiries in Lagos.",
+      pricingType: "contact_for_quote",
+      baseRate: null,
+      region: "Lagos State",
+      city: "Lagos",
+      phoneNumber: "",
+      whatsappNumber: "",
+    },
+    {
+      userId: "demo:service-zainab",
+      title: "Local market sourcing and household supplies",
+      category: "Trade",
+      description:
+        "Sample listing for sourcing household goods and small-batch market supplies for customers in Abuja.",
+      pricingType: "contact_for_quote",
+      baseRate: null,
+      region: "Federal Capital Territory",
+      city: "Abuja",
+      phoneNumber: "",
+      whatsappNumber: "",
+    },
+    {
+      userId: "demo:service-esi",
+      title: "Residential electrical checks and lighting",
+      category: "Electrical",
+      description:
+        "Sample listing for lighting installation, basic residential electrical checks, and minor repairs in Accra.",
+      pricingType: "contact_for_quote",
+      baseRate: null,
+      region: "Greater Accra",
+      city: "Accra",
+      phoneNumber: "",
+      whatsappNumber: "",
+    },
+  ];
+  const existingDemoServices = await db
+    .select({ title: servicesTable.title })
+    .from(servicesTable)
+    .where(like(servicesTable.userId, "demo:%"));
+  const existingDemoServiceTitles = new Set(
+    existingDemoServices.map((service) => service.title),
+  );
+  const servicesToInsert = demoServices.filter(
+    (service) => !existingDemoServiceTitles.has(service.title),
+  );
+
+  if (servicesToInsert.length > 0) {
+    await db.insert(servicesTable).values(servicesToInsert);
+  }
+
   console.log(
-    `Seeded ${freelancerRows.length} demo freelancers and ${clientRows.length} demo clients.`,
+    `Seeded ${freelancerRows.length} demo freelancers, ${localServiceRows.length} local-service profiles, and ${clientRows.length} demo clients.`,
   );
   console.log(
     `Inserted ${jobsToInsert.length} new demo jobs; ${demoJobs.length - jobsToInsert.length} already existed.`,
+  );
+  console.log(
+    `Inserted ${servicesToInsert.length} sample local services; ${demoServices.length - servicesToInsert.length} already existed.`,
   );
 }
 

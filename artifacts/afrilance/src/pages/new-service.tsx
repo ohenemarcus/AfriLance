@@ -178,8 +178,8 @@ export default function NewServicePage() {
             <input required maxLength={120} value={form.city} onChange={(e) => setForm((value) => ({ ...value, city: e.target.value }))} placeholder="East Legon, Accra" className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2.5" />
           </label>
           <label className="block text-sm font-medium text-foreground">
-            Region *
-            <input required maxLength={120} value={form.region} onChange={(e) => setForm((value) => ({ ...value, region: e.target.value }))} placeholder="Greater Accra" className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2.5" />
+            State/Region *
+            <input required maxLength={120} value={form.region} onChange={(e) => setForm((value) => ({ ...value, region: e.target.value }))} placeholder="e.g. Greater Accra or Lagos State" className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2.5" />
           </label>
           <label className="block text-sm font-medium text-foreground">
             Phone number *

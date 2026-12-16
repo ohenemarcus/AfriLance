@@ -111,8 +111,8 @@ export default function ServicesPage() {
         </label>
         <div className="flex gap-2">
           <label className="min-w-0 flex-1">
-            <span className="sr-only">Region</span>
-            <input value={region} onChange={(event) => { setOffset(0); setRegion(event.target.value); }} placeholder="Region" className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm" />
+            <span className="sr-only">State/Region</span>
+            <input value={region} onChange={(event) => { setOffset(0); setRegion(event.target.value); }} placeholder="State/Region" className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm" />
           </label>
           <button type="submit" className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">
             <SlidersHorizontal className="size-4" aria-hidden="true" /><span className="sr-only">Apply filters</span>

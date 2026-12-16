@@ -109,6 +109,7 @@ export default function ServiceDetailPage() {
     return <div className="mx-auto max-w-3xl px-4 py-16 text-center"><p role="alert" className="text-destructive">{error || "Service not found"}</p><Link to="/services" className="mt-4 inline-block text-primary hover:underline">Back to services</Link></div>;
   }
 
+  const isDemo = service.userId.startsWith("demo:");
   const price = service.pricingType === "contact_for_quote"
     ? <span>Contact for quote</span>
     : <CurrencyAmount amount={service.baseRate} suffix={service.pricingType === "hourly" ? " / hour" : " fixed"} />;
@@ -178,16 +179,28 @@ export default function ServiceDetailPage() {
         <aside className="h-fit rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-24">
           <p className="text-sm text-muted-foreground">Service by</p>
           <p className="mt-1 text-lg font-bold text-foreground">{service.providerName}</p>
-          <div className="mt-2">
-            <TrustReportAction target="service" targetId={service.id} targetName={service.title} ownerUserId={service.userId} />
-          </div>
+          {isDemo ? (
+            <span className="mt-2 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
+              Sample profile
+            </span>
+          ) : (
+            <div className="mt-2">
+              <TrustReportAction target="service" targetId={service.id} targetName={service.title} ownerUserId={service.userId} />
+            </div>
+          )}
           <p className="mt-2 text-xs text-muted-foreground">
             Safety concern? <a href="/support" className="font-medium text-primary underline underline-offset-4">Contact support</a>.
           </p>
           <p className="mt-5 text-2xl font-bold text-primary">{price}</p>
-          <button type="button" onClick={() => setContactOpen(true)} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground hover:opacity-90">
-            <MessageCircle className="size-5" aria-hidden="true" /> Contact provider
-          </button>
+          {isDemo ? (
+            <p className="mt-6 rounded-xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground">
+              Sample listing · contact details unavailable
+            </p>
+          ) : (
+            <button type="button" onClick={() => setContactOpen(true)} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground hover:opacity-90">
+              <MessageCircle className="size-5" aria-hidden="true" /> Contact provider
+            </button>
+          )}
           {service.userId === userId && (
             <>
               <div className="mt-5 border-t border-border pt-4">

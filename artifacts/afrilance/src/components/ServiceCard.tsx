@@ -9,6 +9,7 @@ import { TrustReportAction } from "@/components/TrustReportAction";
 export function ServiceCard({ service }: { service: ServiceListing }) {
   const [contactOpen, setContactOpen] = useState(false);
   const primaryImage = service.portfolioImages[0];
+  const isDemo = service.userId.startsWith("demo:");
   const price = service.pricingType === "contact_for_quote"
     ? <span>Contact for quote</span>
     : <CurrencyAmount amount={service.baseRate} suffix={service.pricingType === "hourly" ? " / hour" : ""} />;
@@ -33,6 +34,11 @@ export function ServiceCard({ service }: { service: ServiceListing }) {
             </Link>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1">
+            {isDemo && (
+              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
+                Sample profile
+              </span>
+            )}
             {service.isVerified && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
                 <BadgeCheck className="size-4" aria-hidden="true" /> Listing verified
@@ -66,23 +72,31 @@ export function ServiceCard({ service }: { service: ServiceListing }) {
             {service.distanceKm < 1 ? "Less than 1 km away" : `About ${service.distanceKm} km away`}
           </p>
         )}
-        <button
-          type="button"
-          aria-expanded={contactOpen}
-          aria-controls={`service-contact-${service.id}`}
-          onClick={() => setContactOpen((open) => !open)}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
-        >
-          <MessageCircle className="size-4" aria-hidden="true" /> Contact provider
-        </button>
-        {contactOpen && (
-          <div id={`service-contact-${service.id}`} className="pt-1">
-            <ServiceContactOptions service={service} />
-          </div>
+        {isDemo ? (
+          <p className="rounded-lg bg-muted px-3 py-2.5 text-center text-sm text-muted-foreground">
+            Sample listing · contact details unavailable
+          </p>
+        ) : (
+          <>
+            <button
+              type="button"
+              aria-expanded={contactOpen}
+              aria-controls={`service-contact-${service.id}`}
+              onClick={() => setContactOpen((open) => !open)}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+            >
+              <MessageCircle className="size-4" aria-hidden="true" /> Contact provider
+            </button>
+            {contactOpen && (
+              <div id={`service-contact-${service.id}`} className="pt-1">
+                <ServiceContactOptions service={service} />
+              </div>
+            )}
+            <div className="flex justify-end border-t border-border pt-3">
+              <TrustReportAction target="service" targetId={service.id} targetName={service.title} ownerUserId={service.userId} />
+            </div>
+          </>
         )}
-        <div className="flex justify-end border-t border-border pt-3">
-          <TrustReportAction target="service" targetId={service.id} targetName={service.title} ownerUserId={service.userId} />
-        </div>
       </div>
     </article>
   );
