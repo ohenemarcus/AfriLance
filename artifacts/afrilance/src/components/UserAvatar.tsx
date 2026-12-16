@@ -22,6 +22,9 @@ function initials(name: string | null | undefined): string {
 }
 
 function resolveAvatarUrl(avatarUrl: string): string {
+  if (avatarUrl.startsWith("/demo-avatars/")) {
+    return `${import.meta.env.BASE_URL}${avatarUrl.slice(1)}`;
+  }
   if (avatarUrl.startsWith("/api/storage")) return avatarUrl;
   if (avatarUrl.startsWith("/objects/") || avatarUrl.startsWith("/public-objects/")) {
     return `/api/storage${avatarUrl}`;

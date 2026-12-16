@@ -3,6 +3,7 @@ import { useAuth } from "@clerk/react";
 import { Link, useLocation } from "wouter";
 import { ArrowLeft, BadgeCheck, ChevronLeft, ChevronRight, MapPin, MessageCircle, Star, X } from "lucide-react";
 import { ServiceContactOptions } from "@/components/ServiceContactOptions";
+import { UserAvatar } from "@/components/UserAvatar";
 import { getCurrentCoordinates, serviceImageUrl, serviceRequest, servicesApiUrl, type ServiceListing } from "@/lib/services";
 import { CurrencyAmount } from "@/components/CurrencyDisplay";
 import { useListProfileReviews, getListProfileReviewsQueryKey } from "@workspace/api-client-react";
@@ -178,7 +179,10 @@ export default function ServiceDetailPage() {
 
         <aside className="h-fit rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-24">
           <p className="text-sm text-muted-foreground">Service by</p>
-          <p className="mt-1 text-lg font-bold text-foreground">{service.providerName}</p>
+          <div className="mt-2 flex items-center gap-3">
+            <UserAvatar name={service.providerName} avatarUrl={service.providerAvatarUrl} size="lg" />
+            <p className="text-lg font-bold text-foreground">{service.providerName}</p>
+          </div>
           {isDemo ? (
             <span className="mt-2 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
               Sample profile

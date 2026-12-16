@@ -1,4 +1,4 @@
-import { like } from "drizzle-orm";
+import { eq, like } from "drizzle-orm";
 import { db, jobsTable, profilesTable, servicesTable } from "@workspace/db";
 
 const freelancerProfiles = [
@@ -90,6 +90,7 @@ const localServiceProfiles = [
     userId: "demo:service-akosua",
     name: "Akosua Serwaa",
     role: "freelancer",
+    avatarUrl: "/demo-avatars/akosua-serwaa.svg",
     category: "Tailoring & Fashion",
     location: "Accra, Ghana",
     bio: "Sample tailor offering custom clothing, garment alterations, and traditional occasion wear.",
@@ -100,6 +101,7 @@ const localServiceProfiles = [
     userId: "demo:service-kwame",
     name: "Kwame Asare",
     role: "freelancer",
+    avatarUrl: "/demo-avatars/kwame-asare.svg",
     category: "Plumbing",
     location: "Kumasi, Ghana",
     bio: "Sample plumber handling home repairs, leak checks, tap replacements, and fixture installation.",
@@ -110,6 +112,7 @@ const localServiceProfiles = [
     userId: "demo:service-chinedu",
     name: "Chinedu Obi",
     role: "freelancer",
+    avatarUrl: "/demo-avatars/chinedu-obi.svg",
     category: "Repairs & Maintenance",
     location: "Lagos, Nigeria",
     bio: "Sample mechanic providing vehicle inspections, diagnostics, and routine maintenance.",
@@ -120,6 +123,7 @@ const localServiceProfiles = [
     userId: "demo:service-zainab",
     name: "Zainab Musa",
     role: "freelancer",
+    avatarUrl: "/demo-avatars/zainab-musa.svg",
     category: "Trade",
     location: "Abuja, Nigeria",
     bio: "Sample local trader helping customers source household goods and market supplies.",
@@ -130,6 +134,7 @@ const localServiceProfiles = [
     userId: "demo:service-esi",
     name: "Esi Baah",
     role: "freelancer",
+    avatarUrl: "/demo-avatars/esi-baah.svg",
     category: "Electrical",
     location: "Accra, Ghana",
     bio: "Sample electrician offering residential wiring checks, light installation, and minor repairs.",
@@ -225,6 +230,14 @@ async function insertMissingProfiles() {
         .values(localServiceRowsToInsert)
         .returning({ id: profilesTable.id, userId: profilesTable.userId })
     : [];
+  await Promise.all(
+    localServiceProfiles.map((profile) =>
+      db
+        .update(profilesTable)
+        .set({ avatarUrl: profile.avatarUrl })
+        .where(eq(profilesTable.userId, profile.userId)),
+    ),
+  );
   const clientRows = clientRowsToInsert.length
     ? await db
         .insert(profilesTable)

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BadgeCheck, MapPin, MessageCircle, Star } from "lucide-react";
 import { Link } from "wouter";
 import { CurrencyAmount } from "@/components/CurrencyDisplay";
+import { UserAvatar } from "@/components/UserAvatar";
 import { serviceImageUrl, type ServiceListing } from "@/lib/services";
 import { ServiceContactOptions } from "@/components/ServiceContactOptions";
 import { TrustReportAction } from "@/components/TrustReportAction";
@@ -51,7 +52,10 @@ export function ServiceCard({ service }: { service: ServiceListing }) {
             )}
           </div>
         </div>
-        <p className="text-sm text-muted-foreground">by {service.providerName}</p>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <UserAvatar name={service.providerName} avatarUrl={service.providerAvatarUrl} size="sm" />
+          <span>by {service.providerName}</span>
+        </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span>{service.providerCompletedJobs} completed {service.providerCompletedJobs === 1 ? "job" : "jobs"}</span>
           {service.providerTotalReviews > 0 ? (

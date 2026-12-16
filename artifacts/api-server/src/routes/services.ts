@@ -144,6 +144,7 @@ export async function getServicesAction(req: Request, res: Response): Promise<vo
   const roundedDistanceKm = rawDistanceKm
     ? sql<number>`round((${rawDistanceKm})::numeric)::double precision`
     : sql<number | null>`null`;
+  const demoListingSort = sql<number>`case when ${servicesTable.userId} like 'demo:%' then 1 else 0 end`;
   if (category) conditions.push(eq(servicesTable.category, category));
   if (region) conditions.push(ilike(servicesTable.region, `%${region}%`));
   if (city) conditions.push(ilike(servicesTable.city, `%${city}%`));
@@ -179,6 +180,7 @@ export async function getServicesAction(req: Request, res: Response): Promise<vo
         isVerified: servicesTable.isVerified,
         createdAt: servicesTable.createdAt,
         providerName: profilesTable.name,
+        providerAvatarUrl: profilesTable.avatarUrl,
         providerProfileId: profilesTable.id,
         providerIsVerified: profilesTable.isVerified,
         providerCompletedJobs: completedJobsCountSql(profilesTable.id),
@@ -190,8 +192,8 @@ export async function getServicesAction(req: Request, res: Response): Promise<vo
       .where(whereClause)
       .orderBy(
         ...(rawDistanceKm
-          ? [sql`${rawDistanceKm} asc nulls last`, desc(servicesTable.createdAt), asc(servicesTable.id)]
-          : [desc(servicesTable.createdAt), asc(servicesTable.id)]),
+          ? [demoListingSort, sql`${rawDistanceKm} asc nulls last`, desc(servicesTable.createdAt), asc(servicesTable.id)]
+          : [demoListingSort, desc(servicesTable.createdAt), asc(servicesTable.id)]),
       )
       .limit(limit)
       .offset(offset),
