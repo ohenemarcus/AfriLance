@@ -267,7 +267,7 @@ export default function LandingPage() {
                 <input value={serviceCity} onChange={(event) => setServiceCity(event.target.value)} placeholder="City" className="w-full rounded-xl bg-transparent py-3 pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground" />
               </label>
               <label className="relative">
-                <span className="sr-only">State/Region</span>
+                <span className="sr-only">State or Region</span>
                 <MapPin className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <input value={serviceRegion} onChange={(event) => setServiceRegion(event.target.value)} placeholder="Region" className="w-full rounded-xl bg-transparent py-3 pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground" />
               </label>

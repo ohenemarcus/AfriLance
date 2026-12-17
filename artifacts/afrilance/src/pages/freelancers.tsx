@@ -206,8 +206,8 @@ export default function FreelancersPage() {
         {/* Freelancer grid */}
         <div className="lg:col-span-3">
           {isLoading || isDebouncing ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-52 rounded-xl" />)}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-5">
+              {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-80 rounded-2xl" />)}
             </div>
           ) : data?.freelancers.length === 0 ? (
             <div className="text-center py-16 bg-card border border-border rounded-xl">
@@ -220,67 +220,92 @@ export default function FreelancersPage() {
           ) : (
             <>
               <p className="text-sm text-muted-foreground mb-4">{data?.total ?? 0} freelancers found</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-5">
                 {data?.freelancers.map((f) => (
                   <Link
                     key={f.id}
                     to={`/freelancers/${f.id}`}
-                    className="group block bg-card border border-border rounded-xl p-5 hover:border-primary hover:shadow-md transition-all"
+                    aria-label={`View ${f.name}'s profile`}
+                    className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
-                    <div className="flex items-center gap-3 mb-3">
-                      <UserAvatar name={f.name} avatarUrl={f.avatarUrl} size="lg" />
-                      <div className="min-w-0">
-                        <div className="font-semibold text-foreground group-hover:text-primary transition-colors truncate">
+                    <div className="flex items-start gap-4">
+                      <UserAvatar name={f.name} avatarUrl={f.avatarUrl} size="xl" />
+                      <div className="min-w-0 flex-1">
+                        <h2 className="truncate text-lg font-bold leading-tight text-foreground transition-colors group-hover:text-primary">
                           {f.name}
-                        </div>
+                        </h2>
                         {f.category && (
-                          <div className="text-xs text-muted-foreground truncate">{f.category}</div>
+                          <p className="mt-1 truncate text-sm font-medium text-muted-foreground">{f.category}</p>
                         )}
                         {f.location && (
-                          <div className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                            <svg className="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                            <svg className="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             </svg>
                             <span className="truncate">{f.location}</span>
-                          </div>
+                          </p>
                         )}
                       </div>
                     </div>
 
                     {(f.isVerified || f.isTopRated) && (
-                      <div className="flex flex-wrap gap-1 mb-2">
+                      <div className="mt-4 flex flex-wrap gap-2">
                         {f.isVerified && <VerifiedBadge />}
                         {f.isTopRated && <TopRatedBadge />}
                       </div>
                     )}
 
-                    {f.bio && (
-                      <p className="text-xs text-muted-foreground line-clamp-2 mb-3">{f.bio}</p>
-                    )}
+                    <p className="mt-4 min-h-16 text-sm leading-6 text-muted-foreground line-clamp-3">
+                      {f.bio?.trim() || "This freelancer hasn't added a bio yet."}
+                    </p>
 
-                    <div className="flex flex-wrap gap-1 mb-3">
-                      {f.skills.slice(0, 3).map((s) => <SkillBadge key={s} skill={s} />)}
+                    <div className="mt-4 flex min-h-8 flex-wrap content-start gap-2">
+                      {f.skills.slice(0, 3).map((s) => (
+                        <SkillBadge key={s} skill={s} className="px-2.5 py-1 text-sm" />
+                      ))}
                       {f.skills.length > 3 && (
-                        <span className="text-xs text-muted-foreground self-center">+{f.skills.length - 3}</span>
+                        <span className="self-center text-sm text-muted-foreground">+{f.skills.length - 3}</span>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      {f.avgRating ? (
-                        <StarRating rating={f.avgRating} total={f.totalReviews} />
-                      ) : (
-                        <span className="text-xs text-muted-foreground">No reviews yet</span>
-                      )}
-                        <div className="flex flex-col items-end gap-0.5">
-                        {f.hourlyRate && (
-                          <span className="text-sm font-semibold text-primary"><CurrencyAmount amount={f.hourlyRate} suffix="/hr" /></span>
+                    <div className="mt-auto">
+                      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                        {f.avgRating != null ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <StarRating rating={f.avgRating} size="md" />
+                            <span className="text-sm text-muted-foreground">
+                              {f.totalReviews} {f.totalReviews === 1 ? "review" : "reviews"}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-sm text-muted-foreground">
+                            {f.totalReviews > 0
+                              ? `${f.totalReviews} ${f.totalReviews === 1 ? "review" : "reviews"}`
+                              : "No reviews yet"}
+                          </span>
                         )}
-                        {(f as any).fixedRate && (
-                          <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded"><CurrencyAmount amount={(f as any).fixedRate} suffix=" fixed" /></span>
-                        )}
+                        <div className="flex flex-wrap items-end justify-end gap-x-4 gap-y-2">
+                          {f.hourlyRate != null && (
+                            <span className="flex flex-col items-end gap-1">
+                              <span className="text-xs font-medium text-muted-foreground">Hourly rate</span>
+                              <CurrencyAmount amount={f.hourlyRate} suffix="/hr" className="text-right text-base font-semibold text-primary" />
+                            </span>
+                          )}
+                          {f.fixedRate != null && (
+                            <span className="flex flex-col items-end gap-1">
+                              <span className="text-xs font-medium text-muted-foreground">Fixed project</span>
+                              <CurrencyAmount amount={f.fixedRate} className="text-right text-base font-semibold text-emerald-700" />
+                            </span>
+                          )}
+                        </div>
                       </div>
+                      <span className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors group-hover:bg-primary/90">
+                        View profile
+                        <svg className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                      </span>
                     </div>
-                    
                   </Link>
                 ))}
               </div>
